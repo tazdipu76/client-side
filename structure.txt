@@ -1,0 +1,74 @@
+﻿// ============================================
+// Next.js Project Structure
+// Generated on: 2026-12-12 12:31:50
+// Excluded folders: node_modules, .next
+// ============================================public
+  file.svg
+  globe.svg
+  next.svg
+  vercel.svg
+  window.svg
+src
+  app
+    (auth)
+      login
+        page.tsx
+      signup
+        page.tsx
+    add-book
+      page.tsx
+    api
+      auth
+        [...al]
+        route.ts
+    books
+      [id]
+      page.tsx
+    dashboard
+      page.tsx
+    my-books
+      page.tsx
+    my-borrows
+      page.tsx
+    favicon.ico
+    globals.css
+    layout.tsx
+    not-found.tsx
+    page.tsx
+  components
+    home
+      BannerSlider.tsx
+      ExtraSections.tsx
+      NewArrivalsSection.tsx
+    shared
+      ConnectedNavbar.tsx
+      Footer.tsx
+      Navbar.tsx
+      ProtectedRoute.tsx
+    ui
+      button.tsx
+      card.tsx
+      input.tsx
+      label.tsx
+      separator.tsx
+  lib
+    actions
+      auth-actions.ts
+    api.ts
+    auth.ts
+    auth-client.ts
+    utils.ts
+  proxy.tsx
+.env
+.gitignore
+AGENTS.md
+biome.json
+components.json
+next.config.ts
+next-env.d.ts
+package.json
+package-lock.json
+README.md
+structure.txt
+tsconfig.json
+tsconfig.tsbuildinfo

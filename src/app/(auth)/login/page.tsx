@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type React from "react";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { FaGithub } from "react-icons/fa";
+import { BookOpen, Loader2 } from "lucide-react";
+import { FaGithub } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,14 +14,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { signIn, signInSocial } from "@/lib/actions/auth-actions";
+import { syncJwtToken } from "@/lib/auth-client";
 
-const SignInPage = () => {
+const LoginForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.title = "BookNook | Login";
+  }, []);
 
   const handleSocialAuth = async (provider: "google" | "github") => {
     setIsLoading(true);
@@ -29,15 +37,12 @@ const SignInPage = () => {
     try {
       const url = await signInSocial(provider);
       window.location.assign(url);
-      toast.success("লগ ইন সফল হয়েছে");
     } catch (err) {
-      setError(
-        `Authentication error: ${
-          err instanceof Error ? err.message : "Unknown error"
-        }`,
-      );
-      toast.error("লগ ইন সফল হয়নি।");
-    } finally {
+      const message = `Authentication error: ${
+        err instanceof Error ? err.message : "Unknown error"
+      }`;
+      setError(message);
+      toast.error("Login failed.");
       setIsLoading(false);
     }
   };
@@ -50,46 +55,56 @@ const SignInPage = () => {
     try {
       const res = await signIn({ email, password });
 
-      if (!res.user) {
-        setError("Invalid email or password");
+      if (!res?.user) {
+        setError("Invalid email or password.");
+        toast.error("Invalid email or password.");
         return;
       }
 
-      toast.success("লগ ইন সফল হয়েছে");
-      router.replace("/");
+      await syncJwtToken({
+        email: res.user.email || email,
+        name: res.user.name || "Reader",
+      });
+
+      toast.success("Logged in successfully.");
+      router.replace(callbackUrl);
       router.refresh();
     } catch (err) {
-      setError(
-        `Authentication error: ${
-          err instanceof Error ? err.message : "Unknown error"
-        }`,
-      );
-      toast.error("লগ ইন সফল হয়নি।");
+      const message = `Authentication error: ${
+        err instanceof Error ? err.message : "Unknown error"
+      }`;
+      setError(message);
+      toast.error("Login failed.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f2f5f3] flex flex-col items-center justify-center px-4 py-10">
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40 px-4 py-10">
       {/* Header */}
-      <div className="text-center mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">সাইন ইন</h1>
-        <p className="text-sm text-gray-500 mt-1.5">
-          বিস্তারিত দাম, বাজার তুলনা ও প্রোফাইল দেখতে অ্যাকাউন্টে ঢুকুন।
+      <div className="mb-6 text-center">
+        <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+          <BookOpen className="h-5 w-5" />
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Login to BookNook
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Sign in to add books, borrow copies, and manage your reading list.
         </p>
       </div>
 
       {/* Main Card */}
-      <Card className="w-full max-w-[420px] bg-white border border-gray-200/80 shadow-xs rounded-2xl">
+      <Card className="w-full max-w-[420px] rounded-2xl border bg-card text-card-foreground shadow-xs">
         <CardContent className="p-6 sm:p-7">
           <form onSubmit={handleEmailAuth} className="space-y-4">
             <div className="space-y-1.5">
               <Label
                 htmlFor="email"
-                className="text-xs font-medium text-gray-700"
+                className="text-xs font-medium text-foreground"
               >
-                ইমেইল
+                Email
               </Label>
               <Input
                 id="email"
@@ -98,30 +113,30 @@ const SignInPage = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-10 border-gray-200 bg-white text-sm shadow-none focus-visible:ring-1"
+                className="h-10 bg-background text-sm shadow-none focus-visible:ring-1"
               />
             </div>
 
             <div className="space-y-1.5">
               <Label
                 htmlFor="password"
-                className="text-xs font-medium text-gray-700"
+                className="text-xs font-medium text-foreground"
               >
-                পাসওয়ার্ড
+                Password
               </Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="কমপক্ষে ৮ অক্ষর"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="h-10 border-gray-200 bg-white text-sm shadow-none focus-visible:ring-1"
+                className="h-10 bg-background text-sm shadow-none focus-visible:ring-1"
               />
             </div>
 
             {error && (
-              <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {error}
               </p>
             )}
@@ -129,30 +144,30 @@ const SignInPage = () => {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full h-10 bg-[#0d8a3e] hover:bg-[#0a7333] text-white font-medium text-sm rounded-md mt-2"
+              className="mt-2 h-10 w-full rounded-md text-sm font-medium"
             >
-              {isLoading ? "অপেক্ষা করুন..." : "সাইন ইন"}
+              {isLoading ? "Please wait..." : "Login"}
             </Button>
           </form>
 
           {/* Divider */}
-          <div className="flex items-center gap-3 my-5">
-            <Separator className="flex-1 bg-gray-200" />
-            <span className="text-xs text-gray-400">অথবা</span>
-            <Separator className="flex-1 bg-gray-200" />
+          <div className="my-5 flex items-center gap-3">
+            <Separator className="flex-1" />
+            <span className="text-xs text-muted-foreground">OR</span>
+            <Separator className="flex-1" />
           </div>
 
           {/* Social Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <Button
               type="button"
               variant="outline"
               disabled={isLoading}
               onClick={() => handleSocialAuth("google")}
-              className="h-10 border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-medium rounded-md px-3 gap-2"
+              className="h-10 gap-2 rounded-md bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
             >
-              <FcGoogle className="w-4 h-4 shrink-0" />
-              Google দিয়ে চালিয়ে যান
+              <FcGoogle className="h-4 w-4 shrink-0" />
+              Continue with Google
             </Button>
 
             <Button
@@ -160,32 +175,49 @@ const SignInPage = () => {
               variant="outline"
               disabled={isLoading}
               onClick={() => handleSocialAuth("github")}
-              className="h-10 border-gray-200 bg-white hover:bg-gray-50 text-gray-800 text-xs font-medium rounded-md px-3 gap-2"
+              className="h-10 gap-2 rounded-md bg-background px-3 text-xs font-medium text-foreground hover:bg-muted"
             >
-              <FaGithub className="w-4 h-4 shrink-0 text-gray-900" />
-              GitHub দিয়ে চালিয়ে যান
+              <FaGithub className="h-4 w-4 shrink-0" />
+              Continue with GitHub
             </Button>
           </div>
 
           {/* Sign up link */}
-          <p className="text-center text-xs text-gray-500 mt-5">
-            অ্যাকাউন্ট নেই?{" "}
+          <p className="mt-5 text-center text-xs text-muted-foreground">
+            Don&apos;t have an account?{" "}
             <Link
               href="/signup"
-              className="text-xs font-medium text-[#0d8a3e] hover:underline"
+              className="text-xs font-medium text-primary hover:underline"
             >
-              সাইন আপ করুন
+              Sign up
             </Link>
           </p>
         </CardContent>
       </Card>
 
       {/* Back to home */}
-      <Link href="/" className="mt-6 text-xs text-gray-500 hover:text-gray-700">
-        ← হোম পেজে ফিরে যান
+      <Link
+        href="/"
+        className="mt-6 text-xs text-muted-foreground hover:text-foreground"
+      >
+        ← Back to Home
       </Link>
     </div>
   );
 };
 
-export default SignInPage;
+const LoginPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
+};
+
+export default LoginPage;
