@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Loader2, Sparkles, UserPen } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { API_BASE_URL } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 interface BookItem {
@@ -24,34 +25,40 @@ export default function NewArrivalsSection() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchLatestBooks = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const API_URL = process.env.BETTER_AUTH_URL;
-
-        const response = await fetch(`${API_URL}/books?limit=6&sort=newest`, {
+        const baseUrl = API_BASE_URL || "http://localhost:8000";
+        const response = await fetch(`${baseUrl}/books?limit=6&sort=newest`, {
           cache: "no-store",
+          signal: controller.signal,
         });
 
         if (!response.ok) {
-          throw new Error("Failed to fetch books.");
+          throw new Error(`Failed to fetch books (${response.status})`);
         }
 
-        const data: BookItem[] = await response.json();
+        const data: unknown = await response.json();
+        const bookList = Array.isArray(data) ? (data as BookItem[]) : [];
 
         // Display maximum 6 books
-        setBooks(data.slice(0, 6));
+        setBooks(bookList.slice(0, 6));
       } catch (err) {
-        console.error("New arrivals fetch error:", err);
-        setError("Unable to load books. Please try again later.");
+        if ((err as Error)?.name !== "AbortError") {
+          console.error("New arrivals fetch error:", err);
+          setError("Unable to load books. Please try again later.");
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchLatestBooks();
+    return () => controller.abort();
   }, []);
 
   return (

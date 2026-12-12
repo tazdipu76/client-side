@@ -55,7 +55,7 @@ export default function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
     setProfileMenuOpen(false);
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (user?.email) {
@@ -199,13 +199,13 @@ export default function Navbar() {
 
                     <div className="mt-1 flex flex-col gap-1">
                       <Link
-                        href="/dashboard"
+                        href="/profile"
                         role="menuitem"
                         onClick={() => setProfileMenuOpen(false)}
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
                       >
                         <User className="h-4 w-4" />
-                        <span>Dashboard</span>
+                        <span>Profile</span>
                       </Link>
 
                       <button
@@ -335,12 +335,12 @@ export default function Navbar() {
                   </div>
 
                   <Link
-                    href="/dashboard"
+                    href="/profile"
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium hover:bg-muted"
                   >
                     <User className="h-4 w-4" />
-                    <span>Dashboard</span>
+                    <span>Profile</span>
                   </Link>
 
                   <Button
