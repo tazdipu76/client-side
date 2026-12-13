@@ -120,10 +120,14 @@ function BookDetailsContent() {
       setBorrowing(true);
       setModalError("");
 
-      await syncJwtToken({
+      const syncedToken = await syncJwtToken({
         email,
         name: user?.name || "Reader",
       });
+
+      if (!syncedToken) {
+        throw new Error("Could not sync authentication token. Please try again.");
+      }
 
       const res = await authFetch("/borrows", {
         method: "POST",

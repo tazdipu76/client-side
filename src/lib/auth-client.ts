@@ -1,5 +1,6 @@
 "use client";
 
+import { jwtClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
@@ -7,6 +8,7 @@ export const authClient = createAuthClient({
     typeof window !== "undefined"
       ? window.location.origin
       : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  plugins: [jwtClient()],
 });
 
 const TOKEN_STORAGE_KEY = "booknook_jwt_token";
@@ -40,9 +42,10 @@ export async function syncJwtToken(user: {
 
     if (!res.ok) return null;
     const data = await res.json();
-    if (data?.token && typeof window !== "undefined") {
-      localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
-      return data.token as string;
+    const token = data?.token || data?.accessToken;
+    if (token && typeof window !== "undefined") {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      return token as string;
     }
     return null;
   } catch {

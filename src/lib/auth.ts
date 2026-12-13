@@ -1,6 +1,7 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
 const mongoUri = process.env.BETTER_AUTH_MONGO_URI;
@@ -47,5 +48,12 @@ export const auth = betterAuth({
       : {}),
   },
 
-  plugins: [nextCookies()],
+  plugins: [jwt(), nextCookies()],
+   session: {
+    cookieCache: {
+      enabled: true,
+      strategy: 'jwt',
+      maxAge: 7 * 24 * 60 * 60 
+    }
+  }
 });
