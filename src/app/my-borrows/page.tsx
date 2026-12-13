@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import ProtectedRoute from "@/components/shared/ProtectedRoute";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { API_BASE_URL } from "@/lib/api";
 import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -41,8 +40,13 @@ function MyBorrowsContent() {
       setLoading(true);
       setError("");
 
-      const res = await fetch(
-        `${API_BASE_URL}/borrows?email=${encodeURIComponent(userEmail)}`,
+      await syncJwtToken({
+        email: userEmail,
+        name: user?.name || "Reader",
+      });
+
+      const res = await authFetch(
+        `/borrows?email=${encodeURIComponent(userEmail)}`,
       );
       const data = await res.json();
 
@@ -58,7 +62,7 @@ function MyBorrowsContent() {
     } finally {
       setLoading(false);
     }
-  }, [userEmail]);
+  }, [userEmail, user?.name]);
 
   useEffect(() => {
     fetchBorrows();

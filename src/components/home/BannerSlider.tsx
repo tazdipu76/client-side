@@ -197,50 +197,6 @@ export default function BannerSlider() {
           })}
         </div>
       </div>
-
-      {/* Swiper pagination & arrow theme sync */}
-      <style jsx global>{`
-        .booknook-hero-swiper .swiper-pagination {
-          bottom: 72px !important;
-        }
-        @media (min-width: 768px) {
-          .booknook-hero-swiper .swiper-pagination {
-            bottom: 84px !important;
-          }
-        }
-        .booknook-hero-swiper .swiper-pagination-bullet {
-          background: rgba(255, 255, 255, 0.55);
-          opacity: 1;
-          width: 8px;
-          height: 8px;
-          transition: all 0.25s ease;
-        }
-        .booknook-hero-swiper .swiper-pagination-bullet-active {
-          background: var(--primary);
-          width: 24px;
-          border-radius: 9999px;
-        }
-        .booknook-hero-swiper .swiper-button-next,
-        .booknook-hero-swiper .swiper-button-prev {
-          color: #ffffff;
-          background: rgba(0, 0, 0, 0.35);
-          width: 40px;
-          height: 40px;
-          border-radius: 9999px;
-          backdrop-filter: blur(4px);
-        }
-        .booknook-hero-swiper .swiper-button-next::after,
-        .booknook-hero-swiper .swiper-button-prev::after {
-          font-size: 15px;
-          font-weight: 700;
-        }
-        @media (max-width: 639px) {
-          .booknook-hero-swiper .swiper-button-next,
-          .booknook-hero-swiper .swiper-button-prev {
-            display: none;
-          }
-        }
-      `}</style>
     </section>
   );
 }
