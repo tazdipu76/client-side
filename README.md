@@ -15,7 +15,7 @@
 | Screenshot |
 | :---: |
 | <kbd><img src="./screenshots/home.png" alt="Home Page & Hero Carousel" /></kbd><br /><sub>**Home Page & Hero Carousel**</sub> |
-| <kbd><img src="./screenshots/all-books.png" alt="All Books Catalog & Search" /></kbd><br /><sub>**All Books Catalog & Search**</sub> |
+| <kbd><img src="./screenshots/All-books.png" alt="All Books Catalog & Search" /></kbd><br /><sub>**All Books Catalog & Search**</sub> |
 | <kbd><img src="./screenshots/book-details.png" alt="Book Details & Borrow Flow" /></kbd><br /><sub>**Book Details & Borrow Flow**</sub> |
 | <kbd><img src="./screenshots/my-borrows.png" alt="My Borrows (Active Reading Shelf)" /></kbd><br /><sub>**My Borrows (Active Reading Shelf)**</sub> |
 
