@@ -12,15 +12,12 @@
 
 ## 🖼️ Application Screenshots
 
-| Home Page & Hero Carousel | All Books Catalog & Search |
-| :---: | :---: |
-| ![./screenshots/home.png] | ![./screenshots/All-books.png] |
-
-| Book Details & Borrow Flow | My Borrows (Active Reading Shelf) |
-| :---: | :---: |
-| ![./screenshots/book-details.png] | ![./screenshots/my-borrows.png] |
-
-> **Note:** Create a `screenshots/` folder in your project root and save your 4 screenshots as `home.png`, `all-books.png`, `book-details.png`, and `my-borrows.png` (or replace the paths above with your image URLs).
+| Screenshot |
+| :---: |
+| <kbd><img src="./screenshots/home.png" alt="Home Page & Hero Carousel" /></kbd><br /><sub>**Home Page & Hero Carousel**</sub> |
+| <kbd><img src="./screenshots/all-books.png" alt="All Books Catalog & Search" /></kbd><br /><sub>**All Books Catalog & Search**</sub> |
+| <kbd><img src="./screenshots/book-details.png" alt="Book Details & Borrow Flow" /></kbd><br /><sub>**Book Details & Borrow Flow**</sub> |
+| <kbd><img src="./screenshots/my-borrows.png" alt="My Borrows (Active Reading Shelf)" /></kbd><br /><sub>**My Borrows (Active Reading Shelf)**</sub> |
 
 ---
 
