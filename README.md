@@ -1,10 +1,10 @@
 # 📚 BookNook — Community Online Library & Book Borrowing Platform
 
-[![Live Site](https://img.shields.io/badge/Live_Demo-Visit_BookNook-f97316?style=for-the-badge&logo=vercel&logoColor=white)](http://localhost:3000)
-[![API Server](https://img.shields.io/badge/API_Server-Express_&_MongoDB-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](http://localhost:8000)
+[![Live Site](https://img.shields.io/badge/Live_Demo-Visit_BookNook-f97316?style=for-the-badge&logo=vercel&logoColor=white)](https://my-app-omega-two-14.vercel.app)
+[![API Server](https://img.shields.io/badge/API_Server-Express_&_MongoDB-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](https://server-backend-psi.vercel.app)
 
-**Live Website:** [http://localhost:3000](http://localhost:3000) *(Replace with your deployed Vercel URL once published)*  
-**Backend API:** [http://localhost:8000](http://localhost:8000) *(Replace with your deployed server URL once published)*
+**Live Website:** [https://my-app-omega-two-14.vercel.app](https://my-app-omega-two-14.vercel.app)  
+**Backend API:** [https://server-backend-psi.vercel.app](https://server-backend-psi.vercel.app)
 
 **BookNook** is a calm, community-first full-stack online library platform where readers can explore books across genres, contribute new titles to the shared shelf, borrow available copies with custom return dates, and manage their active loans seamlessly.
 
