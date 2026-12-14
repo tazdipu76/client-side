@@ -1,155 +1,99 @@
-# 📚 BookNook – Online Book Management Platform
+# 📚 BookNook — Community Online Library & Book Borrowing Platform
 
-**BookNook** is a modern and user-friendly online book management platform built with Next.js, TypeScript, and MongoDB. It allows users to explore books, manage their personal book collections, and organize their reading activities through a clean and responsive interface.
+[![Live Site](https://img.shields.io/badge/Live_Demo-Visit_BookNook-f97316?style=for-the-badge&logo=vercel&logoColor=white)](http://localhost:3000)
+[![API Server](https://img.shields.io/badge/API_Server-Express_&_MongoDB-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](http://localhost:8000)
 
-🔗 **Live Website:** [Add Your Live Website URL Here](https://your-live-site-url.com)
+**Live Website:** [http://localhost:3000](http://localhost:3000) *(Replace with your deployed Vercel URL once published)*  
+**Backend API:** [http://localhost:8000](http://localhost:8000) *(Replace with your deployed server URL once published)*
 
----
-
-## 📸 Screenshots
-
-Here are some screenshots of the BookNook application.
-
-### 1. Homepage
-![BookNook Homepage](./screenshots/homepage.png)
-
-### 2. Explore All Books
-![Explore All Books](./screenshots/all-books.png)
-
-### 3. My Books
-![My Books](./screenshots/my-books.png)
+**BookNook** is a calm, community-first full-stack online library platform where readers can explore books across genres, contribute new titles to the shared shelf, borrow available copies with custom return dates, and manage their active loans seamlessly.
 
 ---
 
-## ✨ Key Features
+## 🖼️ Application Screenshots
 
-- **Modern Homepage:** An attractive homepage featuring a hero banner slider and an intuitive navigation system.
-- **Explore All Books:** Browse and discover all available books with an organized book collection.
-- **Add Books:** Users can add new books to the platform.
-- **My Books:** Manage and view your personal book collection in one place.
-- **Six Book Slots:** Users can borrow or manage up to six books, with a dedicated six-slot layout.
-- **User Authentication:** Secure registration, sign-up, and sign-in functionality using Better Auth.
-- **Social Authentication:** Supports Google and GitHub sign-in.
-- **Dark & Light Mode:** Switch between dark and light themes for a comfortable browsing experience.
-- **Responsive Design:** Optimized user interface for desktop, tablet, and mobile devices.
-- **Toast Notifications:** Provides instant success and error notifications for user interactions.
+| Home Page & Hero Carousel | All Books Catalog & Search |
+| :---: | :---: |
+| ![Home Page](./screenshots/home.png) | ![All Books](./screenshots/all-books.png) |
 
----
+| Book Details & Borrow Flow | My Borrows (Active Reading Shelf) |
+| :---: | :---: |
+| ![Book Details](./screenshots/book-details.png) | ![My Borrows](./screenshots/my-borrows.png) |
 
-## 🛠️ Technology Stack
-
-### Frontend
-- **Next.js (App Router & Turbopack)** – React-based application framework and routing.
-- **React** – Building reusable UI components and interactive interfaces.
-- **TypeScript** – Type safety and maintainable code.
-- **Tailwind CSS** – Responsive styling and modern layouts.
-- **shadcn/ui** – Reusable and accessible UI components.
-- **Lucide React** – Clean and modern icons.
-- **Swiper.js** – Interactive hero banner slider with autoplay, fade effects, navigation, and pagination.
-- **Better Auth** – Authentication and session management.
-- **React Hot Toast** – Success and error notifications.
-
-### Backend
-- **Node.js** – Server-side JavaScript runtime.
-- **Express.js** – REST API development and middleware management.
-- **MongoDB** – Database management using the native MongoDB driver.
-- **JSON Web Token (JWT)** – Token generation and authentication verification.
-- **CORS** – Cross-origin resource sharing.
-- **Dotenv** – Environment variable management.
-
-### Tools & Workflow
-- **Git** – Version control.
-- **GitHub** – Source code hosting and repository management.
+> **Note:** Create a `screenshots/` folder in your project root and save your 4 screenshots as `home.png`, `all-books.png`, `book-details.png`, and `my-borrows.png` (or replace the paths above with your image URLs).
 
 ---
 
-## 🚀 Getting Started
+## ✨ Core Features
 
-Follow these steps to run the project locally.
-
-### Prerequisites
-
-Make sure you have installed:
-
-- Node.js
-- npm
-- MongoDB
-- Git
-
-### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-### 2. Navigate to the Client Directory
-
-```bash
-cd client-side
-```
-
-### 3. Install Dependencies
-
-```bash
-npm install
-```
-
-### 4. Configure Environment Variables
-
-Create a `.env.local` file in the client-side root directory and configure the required environment variables.
-
-```env
-BETTER_AUTH_SECRET=your_secret
-BETTER_AUTH_URL=http://localhost:3000
-BETTER_AUTH_MONGO_URI=your_mongodb_connection_string
-```
-
-Add any other environment variables required by your project.
-
-### 5. Run the Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser to explore BookNook.
+- **Hybrid Authentication & Route Security:** Integrates **Better Auth** for seamless session management on the frontend alongside custom **JWT (`Bearer`)** token synchronization and `verifyJWT` middleware on the Express backend.
+- **Atomic Stock & Double-Borrow Prevention:**
+  - Automatically decrements `availableCopies` (`$inc: -1`) when a book is borrowed and increments (`$inc: +1`) when returned.
+  - Prevents users from borrowing duplicate copies of the same book while an active loan exists.
+- **RESTful API Architecture:** Cleanly structured Express endpoints with MongoDB `ObjectId` validation, query filtering, sorting, and standardized error responses.
+- **Protected Member Dashboard:** Client-side `ProtectedRoute` guards ensure private routes (`/add-book`, `/my-books`, `/my-borrows`) are only accessible to authenticated readers.
 
 ---
 
-## 📂 Screenshots Folder Structure
+## 🧭 What Users Can Experience
 
-Keep your screenshots inside a folder named `screenshots` in the client-side root directory.
+1. **Discover & Filter Books (`/books`):**
+   - Browse the full community library catalog with real-time search by **book title** or **author**, filter by **category** (`Fiction`, `Science`, `History`, `Kids`, etc.), and sort by **newest arrivals**.
+2. **Explore Featured Shelves (`/`):**
+   - Experience an interactive full-width hero carousel (`Swiper` with fade transitions and autoplay) and quick-access highlight cards.
+3. **Inspect Details & Borrow Copies (`/books/[id]`):**
+   - View book descriptions, availability status, and contributor info, then borrow a copy with an automatic or custom return date.
+4. **Contribute & Manage Personal Books (`/add-book`, `/my-books`):**
+   - Add new books to the shared library with cover image, category, description, and total copies, and update or remove your own contributed titles anytime.
+5. **Track & Return Active Borrows (`/my-borrows`):**
+   - View your active reading shelf with borrow/return dates and return books with a single click—immediately restoring stock for other readers.
+6. **Responsive Theme & Instant Feedback:**
+   - Enjoy a mobile-first dark/light interface with clear toast notifications (`react-hot-toast`) for every action.
+
+---
+
+## 🛠️ Technologies Used
+
+### Frontend (`client-side`)
+1. **Next.js (App Router & Turbopack)** — Full-stack React framework for routing and rendering
+2. **React & TypeScript** — Modular, type-safe UI components and state management
+3. **Tailwind CSS** — Mobile-first responsive styling and design system
+4. **shadcn/ui & `lucide-react`** — Accessible UI primitives and crisp iconography
+5. **Swiper** — Hero banner carousel with autoplay and fade transitions
+6. **Better Auth (`better-auth/react` & `jwtClient`)** — Session authentication and client auth hooks
+7. **`react-hot-toast`** — Real-time user feedback notifications
+
+### Backend (`server-side`)
+8. **Node.js & Express.js** — RESTful API server and middleware routing
+9. **MongoDB (Native `mongodb` Driver)** — NoSQL database persistence with atomic `$inc` updates
+10. **`jsonwebtoken`** — JWT generation (`/api/jwt`) and `verifyJWT` route protection
+11. **`cors` & `dotenv`** — Cross-origin security and environment configuration
+
+### Tools & Deployment
+12. **Git & GitHub** — Version control and repository management
+13. **Vercel** — Frontend hosting and continuous deployment
+
+---
+
+## 📁 Project Structure
 
 ```text
-client-side/
+booknook/
+├── client-side/                  # Next.js Frontend
+│   └── my-app/
+│       ├── src/
+│       │   ├── app/              # App Router pages (Home, Books, Add Book, My Books, My Borrows)
+│       │   ├── components/
+│       │   │   ├── home/         # BannerSlider & landing page sections
+│       │   │   ├── shared/       # Navbar, Footer, ProtectedRoute
+│       │   │   └── ui/           # Reusable UI components (Button, etc.)
+│       │   └── lib/
+│       │       ├── api.ts        # Backend API base URL configuration
+│       │       ├── auth-client.ts# Better Auth client, syncJwtToken & authFetch
+│       │       └── utils.ts      # Utility helpers
+│       └── package.json
 │
-├── public/
-├── src/
-├── screenshots/
-│   ├── homepage.png
-│   ├── all-books.png
-│   └── my-books.png
-│
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
-**Screenshot Instructions:**
-1. Take a screenshot of your homepage and save it as `homepage.png`.
-2. Take a screenshot of the Explore All Books page and save it as `all-books.png`.
-3. Take a screenshot of the My Books page and save it as `my-books.png`.
-4. Put all three images inside the `screenshots` folder.
-
----
-
-## 🎯 Project Purpose
-
-The main purpose of BookNook is to provide a convenient platform for discovering books and managing personal book collections. This project also demonstrates practical experience with modern full-stack web development technologies, authentication systems, REST APIs, and database integration.
-
----
-
-## 👨‍💻 Developer
-
-**Developed with ❤️ using Next.js, TypeScript, and MongoDB.**
-
+└── server-side/                  # Express + MongoDB Backend
+    ├── index.js                  # Express server, MongoDB connection, JWT middleware & REST APIs
+    ├── .env                      # Environment variables
+    └── package.json
