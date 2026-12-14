@@ -14,11 +14,11 @@
 
 | Home Page & Hero Carousel | All Books Catalog & Search |
 | :---: | :---: |
-| ![Home Page](./screenshots/home.png) | ![All Books](./screenshots/all-books.png) |
+| ![./screenshots/home.png] | ![./screenshots/All-books.png] |
 
 | Book Details & Borrow Flow | My Borrows (Active Reading Shelf) |
 | :---: | :---: |
-| ![Book Details](./screenshots/book-details.png) | ![My Borrows](./screenshots/my-borrows.png) |
+| ![./screenshots/book-details.png] | ![./screenshots/my-borrows.png] |
 
 > **Note:** Create a `screenshots/` folder in your project root and save your 4 screenshots as `home.png`, `all-books.png`, `book-details.png`, and `my-borrows.png` (or replace the paths above with your image URLs).
 
