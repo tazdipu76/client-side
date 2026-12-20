@@ -2,15 +2,35 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, X } from "lucide-react";
+import { addMonths, format } from "date-fns";
+import { Calendar as CalendarIcon, Loader2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { API_BASE_URL } from "@/lib/api";
 import { getTokenFromClient } from "@/lib/getTokenFromClient";
+import { cn } from "@/lib/utils";
 
-function getDefaultReturnDate(): string {
-  const date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  return date.toISOString().split("T")[0];
+function getDefaultReturnDate(): Date {
+  return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+}
+
+function getTomorrowStart(): Date {
+  const tomorrow = new Date();
+  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow;
+}
+
+function getMaxReturnDate(): Date {
+  const maxDate = addMonths(getTomorrowStart(), 1);
+  maxDate.setHours(0, 0, 0, 0);
+  return maxDate;
 }
 
 interface BorrowBookSectionProps {
@@ -33,16 +53,22 @@ export default function BorrowBookSection({
 
   const [availableCount, setAvailableCount] = useState(initialAvailableCopies);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [returnDate, setReturnDate] = useState(getDefaultReturnDate);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [returnDate, setReturnDate] = useState<Date | undefined>(
+    getDefaultReturnDate,
+  );
   const [borrowing, setBorrowing] = useState(false);
   const [modalError, setModalError] = useState("");
 
   const isAvailable = availableCount > 0;
+  const tomorrow = getTomorrowStart();
+  const maxReturnDate = getMaxReturnDate();
 
   const openBorrowModal = () => {
     if (!isAvailable) return;
     setModalError("");
     setReturnDate(getDefaultReturnDate());
+    setIsCalendarOpen(false);
     setIsModalOpen(true);
   };
 
@@ -64,6 +90,27 @@ export default function BorrowBookSection({
       return;
     }
 
+    // আজকের (present), অতীতের (past) এবং ১ মাসের পরের তারিখ ব্লক করার সেফটি চেক
+    const selectedDay = new Date(returnDate);
+    selectedDay.setHours(0, 0, 0, 0);
+
+    const minDate = getTomorrowStart();
+    const maxDate = getMaxReturnDate();
+
+    if (selectedDay < minDate) {
+      const msg = "Return date must be a future date (tomorrow or later).";
+      setModalError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (selectedDay > maxDate) {
+      const msg = "You can borrow a book for a maximum of 1 month.";
+      setModalError(msg);
+      toast.error(msg);
+      return;
+    }
+
     try {
       setBorrowing(true);
       setModalError("");
@@ -73,6 +120,9 @@ export default function BorrowBookSection({
       if (!token) {
         throw new Error("Unauthorized: Please log in again to borrow a book.");
       }
+
+      // ব্যাকএন্ডের ফরম্যাট অনুযায়ী yyyy-MM-dd স্ট্রিংয়ে কনভার্ট করা হচ্ছে
+      const formattedReturnDate = format(returnDate, "yyyy-MM-dd");
 
       // POST /borrows (Protected by verifyJWT)
       const res = await fetch(`${API_BASE_URL}/borrows`, {
@@ -84,7 +134,7 @@ export default function BorrowBookSection({
         body: JSON.stringify({
           bookId,
           userEmail: email,
-          returnDate,
+          returnDate: formattedReturnDate,
         }),
       });
 
@@ -139,7 +189,7 @@ export default function BorrowBookSection({
                   Borrow Book
                 </h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Confirm your details and choose a return date.
+                  Confirm your details and choose a return date (up to 1 month).
                 </p>
               </div>
 
@@ -194,22 +244,46 @@ export default function BorrowBookSection({
                 />
               </div>
 
+              {/* shadcn/ui Custom Date Picker */}
               <div>
-                <label
-                  htmlFor="return-date"
-                  className="mb-1.5 block text-xs font-medium text-foreground"
-                >
+                <label className="mb-1.5 block text-xs font-medium text-foreground">
                   Return Date
                 </label>
-                <input
-                  id="return-date"
-                  type="date"
-                  required
-                  min={new Date().toISOString().split("T")[0]}
-                  value={returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
+                <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                  <PopoverTrigger >
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start rounded-xl px-3.5 py-2 text-left text-sm font-normal",
+                        !returnDate && "text-muted-foreground",
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+                      {returnDate ? (
+                        format(returnDate, "PPP")
+                      ) : (
+                        <span>Pick a return date</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={returnDate}
+                      onSelect={(date) => {
+                        setReturnDate(date);
+                        setIsCalendarOpen(false);
+                      }}
+                      disabled={(date) => {
+                        const selectedDay = new Date(date);
+                        selectedDay.setHours(0, 0, 0, 0);
+                        return selectedDay < tomorrow || selectedDay > maxReturnDate;
+                      }}
+                      
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
 
               {modalError && (
