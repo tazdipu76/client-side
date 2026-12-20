@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { Upload, Loader2, BookPlus } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
-import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
+
 
 const CATEGORIES = ["Fiction", "Science", "History", "Kids", "Others"];
 
@@ -94,12 +96,22 @@ export default function AddBookPage() {
     try {
       setSubmitting(true);
 
-      if (user?.email) {
-        await syncJwtToken({ email: user.email, name: user.name });
+      // Better Auth থেকে সরাসরি JWT টোকেন নেওয়া হচ্ছে
+      const token = await getTokenFromClient();
+
+      if (!token) {
+        throw new Error("You must be logged in to add a book.");
       }
 
-      const res = await authFetch("/books", {
+      // ব্যাকএন্ডের API URL (আপনার .env অনুযায়ী ভেরিয়েবলের নাম চেক করে নেবেন)
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+      const res = await fetch(`${apiUrl}/books`, {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           title: title.trim(),
           author: author.trim(),

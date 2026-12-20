@@ -1,12 +1,13 @@
-"use client";
-
-import { useEffect } from "react";
+import type { Metadata } from "next";
 import ProfileDashboard from "@/components/profile/ProfileDashboard";
+import { getCurrentUser } from "@/lib/actions/auth-actions";
 
-export default function ProfilePage() {
-  useEffect(() => {
-    document.title = "BookNook | Profile";
-  }, []);
+export const metadata: Metadata = {
+  title: "BookNook | Profile",
+};
 
-  return <ProfileDashboard />;
+
+export default async function ProfilePage() {
+  const user = await getCurrentUser();
+  return <ProfileDashboard user={user} />;
 }

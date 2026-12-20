@@ -40,6 +40,7 @@ import {
   syncJwtToken,
 } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { ProfileUser } from "@/types/userType";
 
 interface BorrowItem {
   _id: string;
@@ -62,11 +63,17 @@ interface AddedBookItem {
   addedDate?: string;
 }
 
+export interface ProfileDashboardProps {
+  user: ProfileUser | null;
+}
+
+
 type ActiveTab = "overview" | "borrows" | "books" | "account";
 
-export default function ProfileDashboard() {
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
+export default function ProfileDashboard({user}:ProfileDashboardProps) {
+  // const { data: session } = authClient.useSession();
+  // const user = session?.user;
+
 
   const userEmail = useMemo(
     () => (user?.email || "").trim().toLowerCase(),

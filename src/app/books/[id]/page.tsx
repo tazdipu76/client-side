@@ -1,24 +1,12 @@
-"use client";
-
-import { useCallback, useEffect, useState } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  BookOpen,
-  Calendar,
-  CopyCheck,
-  Loader2,
-  UserPen,
-  X,
-} from "lucide-react";
-import toast from "react-hot-toast";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ArrowLeft, BookOpen, Calendar, CopyCheck, UserPen } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/api";
-import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import BorrowBookSection from "@/components/books/BorrowBookSection";
 
-interface BookDetail {
+export interface BookDetail {
   _id: string;
   title: string;
   author: string;
@@ -32,55 +20,46 @@ interface BookDetail {
   addedDate?: string;
 }
 
-function getDefaultReturnDate(): string {
-  const date = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  return date.toISOString().split("T")[0];
+interface PageProps {
+  params: Promise<{ id: string }>;
 }
 
-export default function BookDetailsPage() {
-  const params = useParams<{ id: string }>();
-  const bookId = params?.id;
+async function getBookById(
+  id: string,
+): Promise<{ book: BookDetail | null; error: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/books/${id}`, {
+      cache: "no-store", // সবসময় লেটেস্ট availableCopies দেখানোর জন্য
+    });
 
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
-
-  const [book, setBook] = useState<BookDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [returnDate, setReturnDate] = useState(getDefaultReturnDate);
-  const [borrowing, setBorrowing] = useState(false);
-  const [modalError, setModalError] = useState("");
-
-  const fetchBookDetail = useCallback(async () => {
-    if (!bookId) return;
-    try {
-      setLoading(true);
-      setError("");
-
-      const res = await fetch(`${API_BASE_URL}/books/${bookId}`);
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data?.message || "Failed to load book details.");
-      }
-
-      setBook(data);
-      document.title = `BookNook | ${data.title || "Book Details"}`;
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not fetch book details.",
-      );
-      document.title = "BookNook | Book Details";
-    } finally {
-      setLoading(false);
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        book: null,
+        error: data?.message || "Failed to load book details.",
+      };
     }
-  }, [bookId]);
 
-  useEffect(() => {
-    fetchBookDetail();
-  }, [fetchBookDetail]);
+    return { book: data, error: "" };
+  } catch {
+    return { book: null, error: "Could not fetch book details." };
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const { book } = await getBookById(id);
+
+  return {
+    title: `BookNook | ${book?.title || "Book Details"}`,
+  };
+}
+
+export default async function BookDetailsPage({ params }: PageProps) {
+  const { id } = await params;
+  const { book, error } = await getBookById(id);
 
   const availableCount =
     typeof book?.availableCopies === "number"
@@ -88,83 +67,6 @@ export default function BookDetailsPage() {
       : (book?.totalCopies ?? 0);
   const totalCount = book?.totalCopies ?? availableCount;
   const isAvailable = availableCount > 0;
-
-  const openBorrowModal = () => {
-    if (!isAvailable) return;
-    setModalError("");
-    setReturnDate(getDefaultReturnDate());
-    setIsModalOpen(true);
-  };
-
-  const handleConfirmBorrow = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!book?._id) return;
-
-    const email = user?.email || "";
-    if (!email) {
-      const msg = "Please log in with an email address to borrow a book.";
-      setModalError(msg);
-      toast.error(msg);
-      return;
-    }
-
-    if (!returnDate) {
-      const msg = "Please select a return date.";
-      setModalError(msg);
-      toast.error(msg);
-      return;
-    }
-
-    try {
-      setBorrowing(true);
-      setModalError("");
-
-      const syncedToken = await syncJwtToken({
-        email,
-        name: user?.name || "Reader",
-      });
-
-      if (!syncedToken) {
-        throw new Error("Could not sync authentication token. Please try again.");
-      }
-
-      const res = await authFetch("/borrows", {
-        method: "POST",
-        body: JSON.stringify({
-          bookId: book._id,
-          userEmail: email,
-          returnDate,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.message || "Could not borrow this book.");
-      }
-
-      setBook((prev) =>
-        prev
-          ? {
-              ...prev,
-              availableCopies:
-                typeof prev.availableCopies === "number"
-                  ? Math.max(0, prev.availableCopies - 1)
-                  : Math.max(0, (prev.totalCopies ?? 1) - 1),
-            }
-          : prev,
-      );
-
-      setIsModalOpen(false);
-      toast.success("Book borrowed successfully!");
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Failed to complete borrow.";
-      setModalError(msg);
-      toast.error(msg);
-    } finally {
-      setBorrowing(false);
-    }
-  };
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-14">
@@ -181,14 +83,7 @@ export default function BookDetailsPage() {
         </Link>
       </div>
 
-      {loading ? (
-        <div className="flex min-h-[340px] flex-col items-center justify-center gap-3 rounded-2xl border bg-card p-8">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">
-            Loading book details...
-          </p>
-        </div>
-      ) : error || !book ? (
+      {error || !book ? (
         <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-8 text-center">
           <h1 className="text-xl font-bold text-destructive">
             {error || "Book not found."}
@@ -288,143 +183,12 @@ export default function BookDetailsPage() {
               </div>
             </div>
 
-            <div className="mt-8 border-t pt-6">
-              <Button
-                type="button"
-                size="lg"
-                disabled={!isAvailable}
-                onClick={openBorrowModal}
-                className="h-12 w-full rounded-full px-8 text-sm font-semibold sm:w-auto"
-              >
-                {isAvailable ? "Borrow Book" : "Out of Stock"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Borrow Modal */}
-      {isModalOpen && book && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="borrow-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-2xs"
-        >
-          <div className="w-full max-w-md rounded-2xl border bg-card p-6 text-card-foreground shadow-xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2
-                  id="borrow-modal-title"
-                  className="text-xl font-bold text-foreground"
-                >
-                  Borrow Book
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Confirm your details and choose a return date.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                aria-label="Close modal"
-                className="rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleConfirmBorrow} className="mt-5 space-y-4">
-              <div className="rounded-xl border bg-muted/40 p-3">
-                <p className="text-xs text-muted-foreground">Book Title</p>
-                <p className="text-sm font-semibold text-foreground">
-                  {book.title}
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="borrower-name"
-                  className="mb-1.5 block text-xs font-medium text-foreground"
-                >
-                  Reader Name
-                </label>
-                <input
-                  id="borrower-name"
-                  type="text"
-                  readOnly
-                  value={user?.name || "Reader"}
-                  className="w-full rounded-xl border bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="borrower-email"
-                  className="mb-1.5 block text-xs font-medium text-foreground"
-                >
-                  Reader Email
-                </label>
-                <input
-                  id="borrower-email"
-                  type="email"
-                  readOnly
-                  value={user?.email || ""}
-                  className="w-full rounded-xl border bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="return-date"
-                  className="mb-1.5 block text-xs font-medium text-foreground"
-                >
-                  Return Date
-                </label>
-                <input
-                  id="return-date"
-                  type="date"
-                  required
-                  min={new Date().toISOString().split("T")[0]}
-                  value={returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full rounded-xl border bg-background px-3.5 py-2 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
-              </div>
-
-              {modalError && (
-                <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-2 text-xs font-medium text-destructive">
-                  {modalError}
-                </p>
-              )}
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={borrowing}
-                  onClick={() => setIsModalOpen(false)}
-                  className="rounded-full px-5"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={borrowing}
-                  className="rounded-full px-6 font-semibold"
-                >
-                  {borrowing ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      <span>Borrowing...</span>
-                    </>
-                  ) : (
-                    <span>Confirm Borrow</span>
-                  )}
-                </Button>
-              </div>
-            </form>
+            {/* Client Component for Borrow Button & Modal */}
+            <BorrowBookSection
+              bookId={book._id}
+              bookTitle={book.title}
+              initialAvailableCopies={availableCount}
+            />
           </div>
         </div>
       )}
