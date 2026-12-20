@@ -26,23 +26,47 @@ export async function getCurrentUser() {
   return session?.user ?? null;
 }
 
-export const signUp = async ({ name, email, password }: SignUpProps) => {
+interface SignUpProps {
+  name: string;
+  email: string;
+  password: string;
+  image?: string; // image is optional
+}
+
+
+export const signUp = async ({ name, email, password, image }: SignUpProps) => {
   try {
-    const userData = await auth.api.signUpEmail({
+    const response = await auth.api.signUpEmail({
       body: {
         name,
         email,
         password,
+        image: image || undefined,
         callbackURL: "/",
       },
+
+      headers: await headers(),
     });
 
-    if (!userData) throw new Error("Failed to create an account");
-
-    return userData;
+    return {
+      success: true,
+      message: "Account successfully created.",
+      user: {
+        id: response.user.id,
+        name: response.user.name,
+        email: response.user.email,
+        image: response.user.image ?? null,
+      },
+    };
   } catch (err) {
-    console.error(err);
-    throw err;
+    console.error("Sign-up error: ", err);
+
+    return {
+      success: false,
+      message:
+        err instanceof Error ? err.message : "Failed to create an account.",
+      user: null,
+    };
   }
 };
 

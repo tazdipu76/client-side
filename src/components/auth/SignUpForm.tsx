@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { signInSocial, signUp } from "@/lib/actions/auth-actions";
 
 interface SignUpFormProps {
   apiBaseUrl?: string;
@@ -29,19 +30,22 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSocialAuth = (provider: "google" | "github") => {
-    setError("");
-
-    if (!baseUrl) {
-      setError("API server URL (NEXT_PUBLIC_API_URL) is not configured.");
-      toast.error("Sign up failed.");
-      return;
-    }
-
-    setIsLoading(true);
-    window.location.assign(`${baseUrl}/api/auth/${provider}?callbackUrl=%2F`);
-  };
-
+  const handleSocialAuth = async (provider: "google" | "github") => {
+      setIsLoading(true);
+      setError("");
+  
+      try {
+        const url = await signInSocial(provider);
+        window.location.assign(url);
+      } catch (err) {
+        const message = `Authentication error: ${
+          err instanceof Error ? err.message : "Unknown error"
+        }`;
+        setError(message);
+        toast.error("Login failed.");
+        setIsLoading(false);
+      }
+    };
   const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
@@ -81,42 +85,28 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
     let shouldKeepLoading = false;
 
     try {
-      const res = await fetch(`${baseUrl}/api/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          name: trimmedName,
+      const res = await signUp({
+        name: trimmedName,
           email: trimmedEmail,
           password,
-        }),
-      });
+      })
 
-      const data = await res.json().catch(() => null);
-
-      if (!res.ok || !data?.user) {
-        const message = data?.message || "Failed to create an account.";
-        setError(message);
-        toast.error(message);
+   if (!res.success || !res.user) {
+        setError(res.message ?? "User already exists");
         return;
       }
 
-      shouldKeepLoading = true;
-      toast.success("Account created successfully.");
+      if (res.success && res.message) {
+        toast.success(res.message);
+      }
+
       router.replace("/");
       router.refresh();
     } catch (err) {
-      const message = `Authentication error: ${
-        err instanceof Error ? err.message : "Unknown error"
-      }`;
-      setError(message);
-      toast.error("Sign up failed.");
+      console.error("Sign-in error:", err);
+      setError("Something went wrong. Please try again.");
     } finally {
-      if (!shouldKeepLoading) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 
