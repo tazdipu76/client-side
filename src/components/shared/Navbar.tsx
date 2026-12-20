@@ -17,6 +17,7 @@ import toast from "react-hot-toast";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient, clearStoredToken, syncJwtToken } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { getCurrentUser } from "@/lib/actions/auth-actions";
 
 const PUBLIC_LINKS = [
   { label: "Home", href: "/" },
@@ -33,8 +34,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = authClient.useSession();
-  const user = session?.user ?? null;
 
+  const user = session?.user;
+  if (!user) {
+    throw new Error("user not found");
+  }
   const [isDark, setIsDark] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -58,7 +62,7 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    if (user?.email) {
+    if (user.email) {
       syncJwtToken({
         email: user.email,
         name: user.name,
