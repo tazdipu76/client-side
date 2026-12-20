@@ -13,7 +13,6 @@ import {
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import ProtectedRoute from "@/components/shared/ProtectedRoute";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/api";
 import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
@@ -38,7 +37,7 @@ function getDefaultReturnDate(): string {
   return date.toISOString().split("T")[0];
 }
 
-function BookDetailsContent() {
+export default function BookDetailsPage() {
   const params = useParams<{ id: string }>();
   const bookId = params?.id;
 
@@ -430,13 +429,5 @@ function BookDetailsContent() {
         </div>
       )}
     </section>
-  );
-}
-
-export default function BookDetailsPage() {
-  return (
-    <ProtectedRoute>
-      <BookDetailsContent />
-    </ProtectedRoute>
   );
 }

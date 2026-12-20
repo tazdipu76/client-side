@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { signInSocial, signUp } from "@/lib/actions/auth-actions";
+import { syncJwtToken } from "@/lib/auth-client";
+import { notifyAuthChanged } from "@/lib/auth-events";
 
 interface SignUpFormProps {
   apiBaseUrl?: string;
@@ -20,7 +22,7 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
   const router = useRouter();
   const baseUrl = (apiBaseUrl || process.env.NEXT_PUBLIC_API_URL || "").replace(
     /\/+$/,
-    ""
+    "",
   );
 
   const [name, setName] = useState("");
@@ -31,21 +33,22 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
   const [error, setError] = useState("");
 
   const handleSocialAuth = async (provider: "google" | "github") => {
-      setIsLoading(true);
-      setError("");
-  
-      try {
-        const url = await signInSocial(provider);
-        window.location.assign(url);
-      } catch (err) {
-        const message = `Authentication error: ${
-          err instanceof Error ? err.message : "Unknown error"
-        }`;
-        setError(message);
-        toast.error("Login failed.");
-        setIsLoading(false);
-      }
-    };
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const url = await signInSocial(provider);
+      window.location.assign(url);
+    } catch (err) {
+      const message = `Authentication error: ${
+        err instanceof Error ? err.message : "Unknown error"
+      }`;
+      setError(message);
+      toast.error("Login failed.");
+      setIsLoading(false);
+    }
+  };
+
   const handleEmailAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
@@ -65,7 +68,7 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
 
     if (!/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
       setError(
-        "Password must include at least one uppercase and one lowercase letter."
+        "Password must include at least one uppercase and one lowercase letter.",
       );
       return;
     }
@@ -82,21 +85,27 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
     }
 
     setIsLoading(true);
-    let shouldKeepLoading = false;
 
     try {
       const res = await signUp({
         name: trimmedName,
-          email: trimmedEmail,
-          password,
-      })
+        email: trimmedEmail,
+        password,
+      });
 
-   if (!res.success || !res.user) {
+      if (!res.success || !res.user) {
         setError(res.message ?? "User already exists");
         return;
       }
 
-      if (res.success && res.message) {
+      await syncJwtToken({
+        email: res.user.email || trimmedEmail,
+        name: res.user.name || trimmedName,
+      });
+
+      notifyAuthChanged();
+
+      if (res.message) {
         toast.success(res.message);
       }
 
@@ -214,14 +223,12 @@ const SignUpForm = ({ apiBaseUrl }: SignUpFormProps) => {
         </Button>
       </form>
 
-      {/* Divider */}
       <div className="my-5 flex items-center gap-3">
         <Separator className="flex-1" />
         <span className="text-xs text-muted-foreground">OR</span>
         <Separator className="flex-1" />
       </div>
 
-      {/* Social Buttons */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <Button
           type="button"

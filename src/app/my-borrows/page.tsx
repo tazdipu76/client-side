@@ -4,7 +4,6 @@ import { BookMarked, Calendar, Loader2, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import ProtectedRoute from "@/components/shared/ProtectedRoute";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -19,7 +18,7 @@ interface BorrowRecord {
   returnDate: string;
 }
 
-function MyBorrowsContent() {
+export default function MyBorrowsPage() {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const userEmail = user?.email || "";
@@ -221,13 +220,5 @@ function MyBorrowsContent() {
         </div>
       )}
     </section>
-  );
-}
-
-export default function MyBorrowsPage() {
-  return (
-    <ProtectedRoute>
-      <MyBorrowsContent />
-    </ProtectedRoute>
   );
 }

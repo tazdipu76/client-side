@@ -3,11 +3,12 @@
 import { ChevronDown, LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import toast from "react-hot-toast";
 
 import { buttonVariants } from "@/components/ui/button";
+import { AUTH_CHANGED_EVENT, notifyAuthChanged } from "@/lib/auth-events";
 import { authClient } from "@/lib/auth-client";
 import { getTokenFromClient } from "@/lib/getTokenFromClient";
 import { cn } from "@/lib/utils";
@@ -18,36 +19,116 @@ type Props = {
   user: NavbarUser | null;
 };
 
+function mergeUserWithFallback(
+  decoded: NavbarUser | null,
+  prevUser: NavbarUser | null,
+  serverUser: NavbarUser | null,
+): NavbarUser | null {
+  if (!decoded) {
+    return serverUser;
+  }
+
+  return {
+    ...decoded,
+    image: decoded.image ?? prevUser?.image ?? serverUser?.image ?? null,
+    name: decoded.name ?? prevUser?.name ?? serverUser?.name ?? null,
+    email: decoded.email ?? prevUser?.email ?? serverUser?.email ?? null,
+  };
+}
+
 export default function DesktopUserMenu({ user: serverUser }: Props) {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Server-rendered user first (no flash/mismatch), then refreshed from
-  // the Better Auth JWT minted on the client via getTokenFromClient.
+  const { data: session } = authClient.useSession();
+  const sessionUser = session?.user;
+
   const [user, setUser] = useState<NavbarUser | null>(serverUser);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const syncFromToken = useCallback(
+    async (fallbackUser: NavbarUser | null) => {
+      const token = await getTokenFromClient();
+      const decoded = decodeJwtUser(token);
+
+      setUser((prev) => {
+        const merged = mergeUserWithFallback(decoded, prev, fallbackUser);
+        if (!merged) return null;
+        return {
+          ...merged,
+          image: sessionUser?.image ?? merged.image ?? null,
+          name: sessionUser?.name ?? merged.name ?? null,
+          email: sessionUser?.email ?? merged.email ?? null,
+        };
+      });
+    },
+    [sessionUser?.email, sessionUser?.image, sessionUser?.name],
+  );
+
+  useEffect(() => {
+    setUser((prev) => {
+      if (!serverUser) return prev;
+      return {
+        ...serverUser,
+        image: serverUser.image ?? prev?.image ?? sessionUser?.image ?? null,
+      };
+    });
+  }, [serverUser, sessionUser?.image]);
+
+  useEffect(() => {
+    if (!sessionUser) return;
+    setUser((prev) => ({
+      id: sessionUser.id ?? prev?.id ?? serverUser?.id ?? null,
+      name: sessionUser.name ?? prev?.name ?? serverUser?.name ?? null,
+      email: sessionUser.email ?? prev?.email ?? serverUser?.email ?? null,
+      image: sessionUser.image ?? prev?.image ?? serverUser?.image ?? null,
+    }));
+  }, [
+    serverUser?.email,
+    serverUser?.id,
+    serverUser?.image,
+    serverUser?.name,
+    sessionUser,
+  ]);
+
   useEffect(() => {
     let cancelled = false;
 
-    getTokenFromClient().then((token) => {
-      if (cancelled) return;
-      setUser(decodeJwtUser(token));
-    });
+    const handleSync = () => {
+      getTokenFromClient().then((token) => {
+        if (cancelled) return;
+        const decoded = decodeJwtUser(token);
+        setUser((prev) => {
+          const merged = mergeUserWithFallback(decoded, prev, serverUser);
+          if (!merged) return null;
+          return {
+            ...merged,
+            image: sessionUser?.image ?? merged.image ?? null,
+            name: sessionUser?.name ?? merged.name ?? null,
+            email: sessionUser?.email ?? merged.email ?? null,
+          };
+        });
+      });
+    };
+
+    handleSync();
+    window.addEventListener(AUTH_CHANGED_EVENT, handleSync);
 
     return () => {
       cancelled = true;
+      window.removeEventListener(AUTH_CHANGED_EVENT, handleSync);
     };
-  }, []);
+  }, [serverUser, sessionUser?.email, sessionUser?.image, sessionUser?.name]);
 
   const prevPathname = useRef(pathname);
   useEffect(() => {
     if (prevPathname.current !== pathname) {
       prevPathname.current = pathname;
       setProfileMenuOpen(false);
+      syncFromToken(serverUser);
     }
-  }, [pathname]);
+  }, [pathname, serverUser, syncFromToken]);
 
   const handleLogout = async () => {
     try {
@@ -55,6 +136,7 @@ export default function DesktopUserMenu({ user: serverUser }: Props) {
       await authClient.signOut();
       setProfileMenuOpen(false);
       setUser(null);
+      notifyAuthChanged();
       toast.success("Logged out successfully.");
       router.push("/login");
       router.refresh();
@@ -82,6 +164,7 @@ export default function DesktopUserMenu({ user: serverUser }: Props) {
               <img
                 src={user.image}
                 alt={user.name || "User avatar"}
+                referrerPolicy="no-referrer"
                 className="h-8 w-8 rounded-full object-cover"
               />
             ) : (

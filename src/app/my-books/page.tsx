@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Edit3, Loader2, Plus, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
-import ProtectedRoute from "@/components/shared/ProtectedRoute";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/api";
 import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
@@ -24,7 +23,7 @@ interface MyBook {
 
 const CATEGORIES = ["Fiction", "Science", "History", "Kids", "Others"];
 
-function MyBooksContent() {
+export default function MyBooksPage() {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const userEmail = user?.email || "";
@@ -551,13 +550,5 @@ function MyBooksContent() {
         </div>
       )}
     </section>
-  );
-}
-
-export default function MyBooksPage() {
-  return (
-    <ProtectedRoute>
-      <MyBooksContent />
-    </ProtectedRoute>
   );
 }

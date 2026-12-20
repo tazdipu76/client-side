@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type React from "react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { BookOpen, Loader2 } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { signIn, signInSocial } from "@/lib/actions/auth-actions";
 import { syncJwtToken } from "@/lib/auth-client";
+import { notifyAuthChanged } from "@/lib/auth-events";
 
 const LoginForm = () => {
   const router = useRouter();
@@ -66,6 +67,7 @@ const LoginForm = () => {
         name: res.user.name || "Reader",
       });
 
+      notifyAuthChanged();
       toast.success("Logged in successfully.");
       router.replace(callbackUrl);
       router.refresh();
@@ -82,7 +84,6 @@ const LoginForm = () => {
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40 px-4 py-10">
-      {/* Header */}
       <div className="mb-6 text-center">
         <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
           <BookOpen className="h-5 w-5" />
@@ -95,7 +96,6 @@ const LoginForm = () => {
         </p>
       </div>
 
-      {/* Main Card */}
       <Card className="w-full max-w-[420px] rounded-2xl border bg-card text-card-foreground shadow-xs">
         <CardContent className="p-6 sm:p-7">
           <form onSubmit={handleEmailAuth} className="space-y-4">
@@ -150,14 +150,12 @@ const LoginForm = () => {
             </Button>
           </form>
 
-          {/* Divider */}
           <div className="my-5 flex items-center gap-3">
             <Separator className="flex-1" />
             <span className="text-xs text-muted-foreground">OR</span>
             <Separator className="flex-1" />
           </div>
 
-          {/* Social Buttons */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <Button
               type="button"
@@ -182,7 +180,6 @@ const LoginForm = () => {
             </Button>
           </div>
 
-          {/* Sign up link */}
           <p className="mt-5 text-center text-xs text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link
@@ -195,7 +192,6 @@ const LoginForm = () => {
         </CardContent>
       </Card>
 
-      {/* Back to home */}
       <Link
         href="/"
         className="mt-6 text-xs text-muted-foreground hover:text-foreground"

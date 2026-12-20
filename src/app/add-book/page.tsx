@@ -4,13 +4,12 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, Loader2, BookPlus } from "lucide-react";
 import toast from "react-hot-toast";
-import ProtectedRoute from "@/components/shared/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import { authClient, authFetch, syncJwtToken } from "@/lib/auth-client";
 
 const CATEGORIES = ["Fiction", "Science", "History", "Kids", "Others"];
 
-function AddBookForm() {
+export default function AddBookPage() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user;
@@ -317,13 +316,5 @@ function AddBookForm() {
         </Button>
       </form>
     </section>
-  );
-}
-
-export default function AddBookPage() {
-  return (
-    <ProtectedRoute>
-      <AddBookForm />
-    </ProtectedRoute>
   );
 }
