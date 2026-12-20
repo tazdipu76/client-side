@@ -17,5 +17,13 @@ export const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/profile", "/products/:category/:id"],
+  
+  matcher: [
+    "/profile",
+    "/add-book",
+    "/books/:id",
+    "/my-books",
+    "/my-borrows"
+  ],
+
 };
