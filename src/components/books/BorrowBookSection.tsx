@@ -6,7 +6,6 @@ import { Loader2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
 import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 function getDefaultReturnDate(): string {
@@ -18,16 +17,19 @@ interface BorrowBookSectionProps {
   bookId: string;
   bookTitle: string;
   initialAvailableCopies: number;
+  currentUser: {
+    name: string;
+    email: string;
+  } | null;
 }
 
 export default function BorrowBookSection({
   bookId,
   bookTitle,
   initialAvailableCopies,
+  currentUser,
 }: BorrowBookSectionProps) {
   const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const user = session?.user;
 
   const [availableCount, setAvailableCount] = useState(initialAvailableCopies);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,7 +49,7 @@ export default function BorrowBookSection({
   const handleConfirmBorrow = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const email = user?.email || "";
+    const email = currentUser?.email || "";
     if (!email) {
       const msg = "Please log in with an email address to borrow a book.";
       setModalError(msg);
@@ -66,7 +68,7 @@ export default function BorrowBookSection({
       setBorrowing(true);
       setModalError("");
 
-      // Better Auth থেকে JWT টোকেন নেওয়া হচ্ছে
+      // Better Auth থেকে JWT টোকেন নেওয়া হচ্ছে
       const token = await getTokenFromClient();
       if (!token) {
         throw new Error("Unauthorized: Please log in again to borrow a book.");
@@ -91,7 +93,6 @@ export default function BorrowBookSection({
         throw new Error(data?.message || "Could not borrow this book.");
       }
 
-      // লোকাল স্টেট কমানো এবং সার্ভার কম্পোনেন্ট রিফ্রেশ করে নতুন কাউন্ট দেখানো
       setAvailableCount((prev) => Math.max(0, prev - 1));
       setIsModalOpen(false);
       toast.success("Book borrowed successfully!");
@@ -172,7 +173,7 @@ export default function BorrowBookSection({
                   id="borrower-name"
                   type="text"
                   readOnly
-                  value={user?.name || "Reader"}
+                  value={currentUser?.name || "Reader"}
                   className="w-full cursor-not-allowed rounded-xl border bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground outline-none"
                 />
               </div>
@@ -188,7 +189,7 @@ export default function BorrowBookSection({
                   id="borrower-email"
                   type="email"
                   readOnly
-                  value={user?.email || ""}
+                  value={currentUser?.email || ""}
                   className="w-full cursor-not-allowed rounded-xl border bg-muted/60 px-3.5 py-2 text-sm text-muted-foreground outline-none"
                 />
               </div>

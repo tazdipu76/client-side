@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Calendar, CopyCheck, UserPen } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/api";
+import { getCurrentUser } from "@/lib/actions/auth-actions";
 import { cn } from "@/lib/utils";
 import BorrowBookSection from "@/components/books/BorrowBookSection";
 
@@ -29,7 +30,7 @@ async function getBookById(
 ): Promise<{ book: BookDetail | null; error: string }> {
   try {
     const res = await fetch(`${API_BASE_URL}/books/${id}`, {
-      cache: "no-store", // সবসময় লেটেস্ট availableCopies দেখানোর জন্য
+      cache: "no-store",
     });
 
     const data = await res.json();
@@ -59,7 +60,12 @@ export async function generateMetadata({
 
 export default async function BookDetailsPage({ params }: PageProps) {
   const { id } = await params;
-  const { book, error } = await getBookById(id);
+
+  // বইয়ের ডেটা এবং বর্তমান ইউজারের ডেটা একসাথে (parallel) ফেচ করা হচ্ছে
+  const [{ book, error }, currentUser] = await Promise.all([
+    getBookById(id),
+    getCurrentUser(),
+  ]);
 
   const availableCount =
     typeof book?.availableCopies === "number"
@@ -183,11 +189,19 @@ export default async function BookDetailsPage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Client Component for Borrow Button & Modal */}
+            {/* Server থেকে পাওয়া currentUser props হিসেবে পাঠানো হলো */}
             <BorrowBookSection
               bookId={book._id}
               bookTitle={book.title}
               initialAvailableCopies={availableCount}
+              currentUser={
+                currentUser
+                  ? {
+                      name: currentUser.name,
+                      email: currentUser.email,
+                    }
+                  : null
+              }
             />
           </div>
         </div>
