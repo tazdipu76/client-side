@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import LoginForm from "@/components/auth/loginForm";
 import { Loader2 } from "lucide-react";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  title: "BookNook | Login",
+};
 
 const LoginPage = () => {
   return (

@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
@@ -9,8 +10,6 @@ export const metadata: Metadata = {
 };
 
 const SignUpPage = () => {
-  const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
-
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted/40 px-4 py-10">
       {/* Header */}
@@ -27,9 +26,9 @@ const SignUpPage = () => {
       </div>
 
       {/* Main Card + Client Component */}
-      <Card className="w-full max-w-[420px] rounded-2xl border bg-card text-card-foreground shadow-xs">
+      <Card className="w-full max-w-105 rounded-2xl border bg-card text-card-foreground shadow-xs">
         <CardContent className="p-6 sm:p-7">
-          <SignUpForm apiBaseUrl={apiBaseUrl} />
+          <SignUpForm />
 
           {/* Login link */}
           <p className="mt-5 text-center text-xs text-muted-foreground">

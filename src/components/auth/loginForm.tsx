@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { BookOpen } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
@@ -26,10 +26,6 @@ const LoginForm = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    document.title = "BookNook | Login";
-  }, []);
 
   const handleSocialAuth = async (provider: "google" | "github") => {
     setIsLoading(true);
@@ -118,12 +114,21 @@ const LoginForm = () => {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="password"
-                className="text-xs font-medium text-foreground"
-              >
-                Password
-              </Label>
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="password"
+                  className="text-xs font-medium text-foreground"
+                >
+                  Password
+                </Label>
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className="cursor-pointer text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  Forgot password
+                </span>
+              </div>
               <Input
                 id="password"
                 type="password"
